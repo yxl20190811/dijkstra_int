@@ -26,6 +26,10 @@ int main() {
 		}
 	}
 	unsigned ret[100000];
-	spf(g, 200200, 900900, ret, 100000);
+	int result = spf(g, 200200, 900900, ret, 100000);
+
+	// 释放图占用的内存
+	destroyDijkstra(g);
+
 	return 0;
 }
