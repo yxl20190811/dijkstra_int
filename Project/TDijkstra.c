@@ -2,9 +2,7 @@
 #include <malloc.h>
 #include <memory.h>
 
-const unsigned DirMask = 0xFFFFFFF;
-const unsigned DirMov = 4;
-const unsigned PageMask = 0xF;
+const unsigned MaxNodes = 10000 * 10000;  // 最大节点数，根据您的main.c中的图大小
 const unsigned long long max = 40ULL * 1024 * 1024 * 1024;
 char* PopFromMemoryPool(TMemoryPool* pool, unsigned size)
 {
@@ -30,30 +28,28 @@ char* PopFromMemoryPool(TMemoryPool* pool, unsigned size)
 
 void createDijkstra(TDijkstra* g) {
 	g->m_pool.blocks = NULL;  // 初始化blocks链表为空
-	g->m_dir = (TNode***)PopFromMemoryPool(&g->m_pool, sizeof(void*)*(DirMask+1));
-	memset(g->m_dir, 0 , sizeof(void*) * (DirMask + 1));
+	g->m_nodes = (TNode**)PopFromMemoryPool(&g->m_pool, sizeof(TNode*) * MaxNodes);
+	memset(g->m_nodes, 0, sizeof(TNode*) * MaxNodes);
 	g->m_NodeCount = 0;
+	g->m_MaxNodeId = 0;
 	g->m_pool.m_len = 0;
 }
 
 TNode* AddNode(TDijkstra* g, unsigned  id) {
-	unsigned PageId = (id >> DirMov);
-	unsigned PageOffset = (id & PageMask);
-	TNode*** pagePtr = &(g->m_dir[PageId]);
-	if (0 == *pagePtr) {
-		*pagePtr = (TNode**)PopFromMemoryPool(&g->m_pool, (PageMask + 1) * sizeof(void*));
-		memset(*pagePtr, 0, (PageMask + 1) * sizeof(void*));
+	if (id >= MaxNodes) {
+		return NULL; // ID超出范围
 	}
-	
-	TNode** nodePtr = &((*pagePtr)[PageOffset]);
-	if (NULL == *nodePtr) {
-		*nodePtr = (TNode*)PopFromMemoryPool(&g->m_pool, sizeof(TNode));
-		(*nodePtr)->m_EdgeLst = NULL;
-		(*nodePtr)->m_id = id;
-		(*nodePtr)->m_index = g->m_NodeCount;
+
+	if (NULL == g->m_nodes[id]) {
+		g->m_nodes[id] = (TNode*)PopFromMemoryPool(&g->m_pool, sizeof(TNode));
+		g->m_nodes[id]->m_EdgeLst = NULL;
+		g->m_nodes[id]->m_id = id;
+		g->m_nodes[id]->m_index = g->m_NodeCount;
 		++g->m_NodeCount;
+
+		
 	}
-	return *nodePtr;
+	return g->m_nodes[id];
 }
 
 void AddEdge1(TDijkstra* g, TNode* aNode, TNode* zNode) {

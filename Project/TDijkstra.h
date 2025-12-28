@@ -25,8 +25,9 @@ typedef struct tagTMemoryPool {
 }TMemoryPool;
 
 typedef struct tagDijkstra {
-	TNode*** m_dir;
+	TNode** m_nodes;        // 一级缓存，直接通过ID索引
 	unsigned m_NodeCount;
+	unsigned m_MaxNodeId;   // 记录最大节点ID
 	TMemoryPool m_pool;
 }TDijkstra;
 
