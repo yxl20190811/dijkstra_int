@@ -83,7 +83,7 @@ int spf(TDijkstra* g, unsigned a, unsigned z, unsigned* ret, unsigned retSize) {
 	// 但这样会导致内存使用过大，所以这里需要一个更智能的解决方案
 	// 暂时保留原逻辑，但修复条件判断
 	unsigned maxNodes = g->m_NodeCount;
-	unsigned* prev = (unsigned*)malloc(sizeof(void*) * maxNodes);
+	TNode** prev = (TNode**)malloc(sizeof(void*) * maxNodes);
 	unsigned* dis = (unsigned*)malloc(sizeof(unsigned) * maxNodes);
 
 	if (prev == NULL || dis == NULL) {
@@ -95,7 +95,7 @@ int spf(TDijkstra* g, unsigned a, unsigned z, unsigned* ret, unsigned retSize) {
 	memset(prev, 0, sizeof(void*) * maxNodes);
 	memset(dis, 0xff, sizeof(unsigned) * maxNodes);
 
-	prev[aNode->m_index] = a; // 记录前驱节点，自身作为终止条件
+	prev[aNode->m_index] = NULL; // 记录前驱节点，自身作为终止条件
 	dis[aNode->m_index] = 0;
 
 	while(OpenLstHead){
