@@ -6,11 +6,25 @@ const unsigned DirMask = 0xFFFFFFF;
 const unsigned DirMov = 4;
 const unsigned PageMask = 0xF;
 
+char* PopFromMemoryPool(TMemoryPool* pool, unsigned size)
+{
+	if (size > pool->m_len) {
+		pool->m_len = 1024*1024*100;
+		pool->m_buf = (char*)malloc(pool->m_len);
+
+	}
+	char* ret = pool->m_buf;
+	pool->m_buf += size;
+	pool->m_len -= size;
+	return ret;
+}
+
 TDijkstra* createDijkstra() {
 	TDijkstra* g = (TDijkstra*)malloc(sizeof(TDijkstra));
 	g->m_dir = (TNode***)malloc(sizeof(void*)*(DirMask+1));
 	memset(g->m_dir, 0 , sizeof(void*) * (DirMask + 1));
 	g->m_NodeCount = 0;
+	g->m_pool.m_len = 0;
 	return g;
 }
 
@@ -19,13 +33,13 @@ TNode* AddNode(TDijkstra* g, unsigned  id) {
 	unsigned PageOffset = (id & PageMask);
 	TNode*** pagePtr = &(g->m_dir[PageId]);
 	if (0 == *pagePtr) {
-		*pagePtr = (TNode**)malloc((PageMask + 1) * sizeof(void*));
+		*pagePtr = (TNode**)PopFromMemoryPool(&g->m_pool, (PageMask + 1) * sizeof(void*));
 		memset(*pagePtr, 0, (PageMask + 1) * sizeof(void*));
 	}
 	
 	TNode** nodePtr = &((*pagePtr)[PageOffset]);
 	if (NULL == *nodePtr) {
-		*nodePtr = (TNode*)malloc(sizeof(TNode));
+		*nodePtr = (TNode*)PopFromMemoryPool(&g->m_pool, sizeof(TNode));
 		(*nodePtr)->m_EdgeLst = NULL;
 		(*nodePtr)->m_id = id;
 		(*nodePtr)->m_index = g->m_NodeCount;
@@ -33,9 +47,9 @@ TNode* AddNode(TDijkstra* g, unsigned  id) {
 	}
 	return *nodePtr;
 }
-volatile int spin_lock = 0;
-void AddEdge1(TNode* aNode, TNode* zNode) {
-	TEdge* edge = (TEdge*)malloc(sizeof(TEdge));
+
+void AddEdge1(TDijkstra* g, TNode* aNode, TNode* zNode) {
+	TEdge* edge = (TEdge*)PopFromMemoryPool(&g->m_pool, sizeof(TEdge));
 	edge->m_zNode = zNode;
 	edge->m_next = aNode->m_EdgeLst;
 	aNode->m_EdgeLst = edge;
@@ -44,8 +58,8 @@ void AddEdge1(TNode* aNode, TNode* zNode) {
 void AddEdge(TDijkstra* g, unsigned  a, unsigned  z) {
 	TNode* aNode = AddNode(g, a);
 	TNode* zNode = AddNode(g, z);
-	AddEdge1(aNode, zNode);
-	AddEdge1(zNode, aNode);  // 添加反向边，使图成为无向图
+	AddEdge1(g, aNode, zNode);
+	//AddEdge1(zNode, aNode);  // 添加反向边，使图成为无向图
 }
 
 void destroyDijkstra(TDijkstra* g) {

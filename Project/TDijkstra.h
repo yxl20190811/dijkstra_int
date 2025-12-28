@@ -13,10 +13,15 @@ typedef struct tagTEdge {
 	struct tagTEdge* m_next;
 }TEdge;
 
+typedef struct tagTMemoryPool {
+	char* m_buf;
+	unsigned m_len;
+}TMemoryPool;
 
 typedef struct tagDijkstra {
 	TNode*** m_dir;
 	unsigned m_NodeCount;
+	TMemoryPool m_pool;
 }TDijkstra;
 
 
