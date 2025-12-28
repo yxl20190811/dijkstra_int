@@ -13,9 +13,15 @@ typedef struct tagTEdge {
 	struct tagTEdge* m_next;
 }TEdge;
 
+typedef struct tagMemoryBlock {
+    void* ptr;
+    struct tagMemoryBlock* next;
+} MemoryBlock;
+
 typedef struct tagTMemoryPool {
 	char* m_buf;
 	unsigned long long m_len;
+    MemoryBlock* blocks;  // 添加链表头，跟踪所有大内存块
 }TMemoryPool;
 
 typedef struct tagDijkstra {

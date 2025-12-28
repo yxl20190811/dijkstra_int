@@ -10,11 +10,17 @@ char* PopFromMemoryPool(TMemoryPool* pool, unsigned size)
 {
 	if (size > pool->m_len) {
 		if(size >= max){
-			return (char*)malloc(size);
+			// 分配大内存块并添加到链表
+			MemoryBlock* block = (MemoryBlock*)malloc(size + sizeof(MemoryBlock));
+			block->next = pool->blocks;
+			pool->blocks = block;
+			return (char*)block + sizeof(MemoryBlock);
 		}
 		pool->m_len = max;
-		pool->m_buf = (char*)malloc(max);
-
+		MemoryBlock* block = (MemoryBlock*)malloc(max+ sizeof(MemoryBlock));
+		block->next = pool->blocks;
+		pool->blocks = block;
+		pool->m_buf = (char*)block + sizeof(MemoryBlock);
 	}
 	char* ret = pool->m_buf;
 	pool->m_buf += size;
@@ -23,6 +29,7 @@ char* PopFromMemoryPool(TMemoryPool* pool, unsigned size)
 }
 
 void createDijkstra(TDijkstra* g) {
+	g->m_pool.blocks = NULL;  // 初始化blocks链表为空
 	g->m_dir = (TNode***)PopFromMemoryPool(&g->m_pool, sizeof(void*)*(DirMask+1));
 	memset(g->m_dir, 0 , sizeof(void*) * (DirMask + 1));
 	g->m_NodeCount = 0;
@@ -65,6 +72,15 @@ void AddEdge(TDijkstra* g, unsigned  a, unsigned  z) {
 
 void destroyDijkstra(TDijkstra* g) {
     if (g == NULL) return;
+
+    // 释放内存池中的大内存块
+    MemoryBlock* current = g->m_pool.blocks;
+    while(current != NULL) {
+        free(current->ptr);
+        MemoryBlock* temp = current;
+        current = current->next;
+        free(temp);
+    }
 
     // 释放所有页和节点
     for (unsigned i = 0; i <= DirMask; i++) {
