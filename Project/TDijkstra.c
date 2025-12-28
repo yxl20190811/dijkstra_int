@@ -5,7 +5,7 @@
 const unsigned DirMask = 0xFFFFFFF;
 const unsigned DirMov = 4;
 const unsigned PageMask = 0xF;
-const unsigned long long max = 1024*1024*100;
+const unsigned long long max = 40ULL * 1024 * 1024 * 1024;
 char* PopFromMemoryPool(TMemoryPool* pool, unsigned size)
 {
 	if (size > pool->m_len) {
