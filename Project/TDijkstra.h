@@ -3,6 +3,7 @@ typedef struct tagTEdge TEdge;
 typedef struct tagTNode TNode;
 typedef struct tagTNode {
 	unsigned m_id;
+	unsigned m_index;
 	TNode* m_OpenLstNext;
 	TEdge* m_EdgeLst;
 }TNode;

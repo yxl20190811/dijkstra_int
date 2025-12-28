@@ -34,35 +34,9 @@ int main() {
 	int distance = spf(g, 200200, 900900, ret, 100000);
 
 	if (distance != -1) {
-		printf("找到最短路径！\n");
-		printf("最短距离: %d\n", distance);
-
-		// 计算路径长度
-		int path_length = 0;
-		for (int i = 0; i < 100000 && ret[i] != 0; i++) {
-			path_length++;
-			if (ret[i] == 900900) break; // 找到目标节点就停止计数
-		}
-
-		printf("路径长度: %d\n", path_length);
-		printf("路径: ");
-
-		// 打印路径（为避免输出过长，只打印前20个和后20个节点）
-		if (path_length <= 40) {
-			for (int i = 0; i < path_length; i++) {
-				printf("%u", ret[i]);
-				if (i < path_length - 1) printf(" -> ");
-			}
-		} else {
-			// 只打印前10个和后10个节点，中间用省略号表示
-			for (int i = 0; i < 10; i++) {
-				printf("%u -> ", ret[i]);
-			}
-			printf("... -> ");
-			for (int i = path_length - 10; i < path_length; i++) {
-				printf("%u", ret[i]);
-				if (i < path_length - 1) printf(" -> ");
-			}
+		for (int i = 0; i < distance; i++) {
+			printf("%u", ret[i]);
+			if (i < distance - 1) printf(" -> ");
 		}
 		printf("\n");
 	} else {
