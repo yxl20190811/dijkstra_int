@@ -70,38 +70,17 @@ void AddEdge(TDijkstra* g, unsigned  a, unsigned  z) {
 	//AddEdge1(zNode, aNode);  // 添加反向边，使图成为无向图
 }
 
+void destroyMemoryPool(TMemoryPool* pool) {
+	MemoryBlock* cur = pool->blocks;
+	MemoryBlock* tmp = NULL;
+	while (cur) {
+		tmp = cur;
+		cur = cur->next;
+		free(tmp);
+	}
+}
 void destroyDijkstra(TDijkstra* g) {
-    if (g == NULL) return;
-
-    // 释放内存池中的大内存块
-    MemoryBlock* current = g->m_pool.blocks;
-    while(current != NULL) {
-        free(current->ptr);
-        MemoryBlock* temp = current;
-        current = current->next;
-        free(temp);
-    }
-
-    // 释放所有页和节点
-    for (unsigned i = 0; i <= DirMask; i++) {
-        if (g->m_dir[i] != NULL) {
-            for (unsigned j = 0; j <= PageMask; j++) {
-                if (g->m_dir[i][j] != NULL) {
-                    // 释放节点的边链表
-                    TEdge* edge = g->m_dir[i][j]->m_EdgeLst;
-                    while (edge != NULL) {
-                        TEdge* next = edge->m_next;
-                        free(edge);
-                        edge = next;
-                    }
-                    free(g->m_dir[i][j]);
-                }
-            }
-            free(g->m_dir[i]);
-        }
-    }
-    free(g->m_dir);
-    free(g);
+	destroyMemoryPool(&g->m_pool);
 }
 
 int spf(TDijkstra* g, unsigned a, unsigned z, unsigned* ret, unsigned retSize) {
