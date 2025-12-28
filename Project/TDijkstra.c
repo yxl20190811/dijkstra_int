@@ -1,9 +1,10 @@
 #include "TDijkstra.h"
 #include <malloc.h>
 #include <memory.h>
+unsigned MaxNodes = 10000 * 10000;  // 最大节点数，根据您的main.c中的图大小
+unsigned long long max = 80ULL * 1024 * 1024 * 1024;
 
-const unsigned MaxNodes = 10000 * 10000;  // 最大节点数，根据您的main.c中的图大小
-const unsigned long long max = 40ULL * 1024 * 1024 * 1024;
+
 char* PopFromMemoryPool(TMemoryPool* pool, unsigned size)
 {
 	if (size > pool->m_len) {
@@ -35,36 +36,7 @@ void createDijkstra(TDijkstra* g) {
 	g->m_pool.m_len = 0;
 }
 
-TNode* AddNode(TDijkstra* g, unsigned  id) {
-	if (id >= MaxNodes) {
-		return NULL; // ID超出范围
-	}
 
-	if (NULL == g->m_nodes[id]) {
-		g->m_nodes[id] = (TNode*)PopFromMemoryPool(&g->m_pool, sizeof(TNode));
-		g->m_nodes[id]->m_EdgeLst = NULL;
-		g->m_nodes[id]->m_id = id;
-		g->m_nodes[id]->m_index = g->m_NodeCount;
-		++g->m_NodeCount;
-
-		
-	}
-	return g->m_nodes[id];
-}
-
-void AddEdge1(TDijkstra* g, TNode* aNode, TNode* zNode) {
-	TEdge* edge = (TEdge*)PopFromMemoryPool(&g->m_pool, sizeof(TEdge));
-	edge->m_zNode = zNode;
-	edge->m_next = aNode->m_EdgeLst;
-	aNode->m_EdgeLst = edge;
-}
-
-void AddEdge(TDijkstra* g, unsigned  a, unsigned  z) {
-	TNode* aNode = AddNode(g, a);
-	TNode* zNode = AddNode(g, z);
-	AddEdge1(g, aNode, zNode);
-	//AddEdge1(zNode, aNode);  // 添加反向边，使图成为无向图
-}
 
 void destroyMemoryPool(TMemoryPool* pool) {
 	MemoryBlock* cur = pool->blocks;
@@ -80,8 +52,82 @@ void destroyDijkstra(TDijkstra* g) {
 }
 
 int spf(TDijkstra* g, unsigned a, unsigned z, unsigned* ret, unsigned retSize) {
-	TNode* aNode = AddNode(g, a);
-	TNode* zNode = AddNode(g, z);
+	// AddNode(g, a) 展开，包括PopFromMemoryPool逻辑
+    TNode* aNode;
+    if (a >= MaxNodes) {
+        aNode = NULL; /* ID超出范围 */
+    } else {
+        if (NULL == g->m_nodes[a]) {
+            /* PopFromMemoryPool(&(g)->m_pool, sizeof(TNode)) 展开 */
+            char* aNodeMem;
+            if (sizeof(TNode) > g->m_pool.m_len) {
+                if(sizeof(TNode) >= max){
+                    MemoryBlock* block = (MemoryBlock*)malloc(sizeof(TNode) + sizeof(MemoryBlock));
+                    block->next = g->m_pool.blocks;
+                    g->m_pool.blocks = block;
+                    aNodeMem = (char*)block + sizeof(MemoryBlock);
+                } else {
+                    g->m_pool.m_len = max;
+                    MemoryBlock* block = (MemoryBlock*)malloc(max + sizeof(MemoryBlock));
+                    block->next = g->m_pool.blocks;
+                    g->m_pool.blocks = block;
+                    g->m_pool.m_buf = (char*)block + sizeof(MemoryBlock);
+                    aNodeMem = g->m_pool.m_buf;
+                    g->m_pool.m_buf += sizeof(TNode);
+                    g->m_pool.m_len -= sizeof(TNode);
+                }
+            } else {
+                aNodeMem = g->m_pool.m_buf;
+                g->m_pool.m_buf += sizeof(TNode);
+                g->m_pool.m_len -= sizeof(TNode);
+            }
+            g->m_nodes[a] = (TNode*)aNodeMem;
+            g->m_nodes[a]->m_EdgeLst = NULL;
+            g->m_nodes[a]->m_id = a;
+            g->m_nodes[a]->m_index = g->m_NodeCount;
+            ++g->m_NodeCount;
+        }
+        aNode = g->m_nodes[a];
+    }
+
+    // AddNode(g, z) 展开，包括PopFromMemoryPool逻辑
+    TNode* zNode;
+    if (z >= MaxNodes) {
+        zNode = NULL; /* ID超出范围 */
+    } else {
+        if (NULL == g->m_nodes[z]) {
+            /* PopFromMemoryPool(&(g)->m_pool, sizeof(TNode)) 展开 */
+            char* zNodeMem;
+            if (sizeof(TNode) > g->m_pool.m_len) {
+                if(sizeof(TNode) >= max){
+                    MemoryBlock* block = (MemoryBlock*)malloc(sizeof(TNode) + sizeof(MemoryBlock));
+                    block->next = g->m_pool.blocks;
+                    g->m_pool.blocks = block;
+                    zNodeMem = (char*)block + sizeof(MemoryBlock);
+                } else {
+                    g->m_pool.m_len = max;
+                    MemoryBlock* block = (MemoryBlock*)malloc(max + sizeof(MemoryBlock));
+                    block->next = g->m_pool.blocks;
+                    g->m_pool.blocks = block;
+                    g->m_pool.m_buf = (char*)block + sizeof(MemoryBlock);
+                    zNodeMem = g->m_pool.m_buf;
+                    g->m_pool.m_buf += sizeof(TNode);
+                    g->m_pool.m_len -= sizeof(TNode);
+                }
+            } else {
+                zNodeMem = g->m_pool.m_buf;
+                g->m_pool.m_buf += sizeof(TNode);
+                g->m_pool.m_len -= sizeof(TNode);
+            }
+            g->m_nodes[z] = (TNode*)zNodeMem;
+            g->m_nodes[z]->m_EdgeLst = NULL;
+            g->m_nodes[z]->m_id = z;
+            g->m_nodes[z]->m_index = g->m_NodeCount;
+            ++g->m_NodeCount;
+        }
+        zNode = g->m_nodes[z];
+    }
+
 	TNode* OpenLstHead = aNode;
 	TNode* OpenLstTail = aNode;
 
@@ -107,7 +153,7 @@ int spf(TDijkstra* g, unsigned a, unsigned z, unsigned* ret, unsigned retSize) {
 	while(OpenLstHead){
 		TNode* curNode = OpenLstHead;
 		unsigned curIndex = curNode->m_index;
-		
+
 
 		if (zNode->m_index == curIndex) {
 			// 找到目标节点，重构路径
@@ -144,7 +190,7 @@ int spf(TDijkstra* g, unsigned a, unsigned z, unsigned* ret, unsigned retSize) {
 			--count;
 			cur = prev[cur->m_index];
 		}
-		
+
 	}
 
 	// 释放内存

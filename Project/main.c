@@ -14,6 +14,7 @@ int main() {
 	createDijkstra(g);
 	unsigned a = 0;
 	unsigned b = 0;
+	
 	for (unsigned i = 0; i < 10000; ++i) {
 		for (unsigned j = 0; j < 10000; ++j) {
 			a = i * 10000 + j;
