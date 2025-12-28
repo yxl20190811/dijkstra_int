@@ -101,7 +101,7 @@ int spf(TDijkstra* g, unsigned a, unsigned z, unsigned* ret, unsigned retSize) {
 	while(OpenLstHead){
 		TNode* curNode = OpenLstHead;
 		unsigned curIndex = curNode->m_index;
-		OpenLstHead = OpenLstHead->m_OpenLstNext;
+		
 
 		if (zNode->m_index == curIndex) {
 			// 找到目标节点，重构路径
@@ -124,14 +124,15 @@ int spf(TDijkstra* g, unsigned a, unsigned z, unsigned* ret, unsigned retSize) {
 			}
 			curEdge = curEdge->m_next;
 		}
+		OpenLstHead = OpenLstHead->m_OpenLstNext;
 	}
 
 	// 如果找到路径，重构并返回
-	int path_found = (dis[zNode->m_index] != 0xffffffff);
+	int path_found = dis[zNode->m_index];
 
 	if (path_found && ret != NULL && retSize > path_found) {
 		TNode* cur = zNode;
-		unsigned count = 0;
+		unsigned count = path_found;
 		while (cur) {
 			ret[count] = cur->m_id;
 			--count;
