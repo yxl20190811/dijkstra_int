@@ -15,7 +15,7 @@ typedef struct tagTEdge {
 
 typedef struct tagTMemoryPool {
 	char* m_buf;
-	unsigned m_len;
+	unsigned long long m_len;
 }TMemoryPool;
 
 typedef struct tagDijkstra {
@@ -26,7 +26,7 @@ typedef struct tagDijkstra {
 
 
 
-TDijkstra*  createDijkstra();
+void createDijkstra(TDijkstra* g);
 void AddEdge(TDijkstra*  g, unsigned a, unsigned b);
 int spf(TDijkstra* g, unsigned a, unsigned b, unsigned* ret, unsigned retSize);
 void destroyDijkstra(TDijkstra* g);

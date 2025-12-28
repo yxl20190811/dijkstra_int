@@ -5,12 +5,15 @@
 const unsigned DirMask = 0xFFFFFFF;
 const unsigned DirMov = 4;
 const unsigned PageMask = 0xF;
-
+const unsigned long long max = 1024*1024*100;
 char* PopFromMemoryPool(TMemoryPool* pool, unsigned size)
 {
 	if (size > pool->m_len) {
-		pool->m_len = 1024*1024*100;
-		pool->m_buf = (char*)malloc(pool->m_len);
+		if(size >= max){
+			return (char*)malloc(size);
+		}
+		pool->m_len = max;
+		pool->m_buf = (char*)malloc(max);
 
 	}
 	char* ret = pool->m_buf;
@@ -19,13 +22,11 @@ char* PopFromMemoryPool(TMemoryPool* pool, unsigned size)
 	return ret;
 }
 
-TDijkstra* createDijkstra() {
-	TDijkstra* g = (TDijkstra*)malloc(sizeof(TDijkstra));
-	g->m_dir = (TNode***)malloc(sizeof(void*)*(DirMask+1));
+void createDijkstra(TDijkstra* g) {
+	g->m_dir = (TNode***)PopFromMemoryPool(&g->m_pool, sizeof(void*)*(DirMask+1));
 	memset(g->m_dir, 0 , sizeof(void*) * (DirMask + 1));
 	g->m_NodeCount = 0;
 	g->m_pool.m_len = 0;
-	return g;
 }
 
 TNode* AddNode(TDijkstra* g, unsigned  id) {

@@ -9,7 +9,9 @@ int main() {
 	printf("正在构建图...\n");
 	start_time = clock();
 
-	TDijkstra* g = createDijkstra();
+    TDijkstra graph;
+	TDijkstra* g = &graph;
+	createDijkstra(g);
 	unsigned a = 0;
 	unsigned b = 0;
 	for (unsigned i = 0; i < 10000; ++i) {
@@ -61,7 +63,7 @@ int main() {
 
 	// 释放图占用的内存
 	start_time = clock();
-	destroyDijkstra(g);
+	//destroyDijkstra(g);
 	end_time = clock();
 	double cleanup_time = ((double)(end_time - start_time)) / CLOCKS_PER_SEC;
 	printf("内存清理耗时: %.2f 秒\n", cleanup_time);
